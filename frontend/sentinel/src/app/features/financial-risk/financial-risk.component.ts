@@ -1,7 +1,8 @@
+import benchmark from '../../../../../../data/financial/phase6f/evaluation/benchmark_summary.json';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Subscription, interval } from 'rxjs';
 import { FinancialRiskService } from '../../core/services/financial-risk.service';
 import {
@@ -10,7 +11,6 @@ import {
   GraphTopology,
   GraphNode,
   ScenarioMetric,
-  ModelBenchmark,
   BusinessCostSummary,
   RiskTimelineStage,
   ActivityConsoleLog
@@ -20,7 +20,7 @@ import { FinancialRelationshipGraphComponent } from './financial-relationship-gr
 @Component({
   selector: 'app-financial-risk',
   standalone: true,
-  imports: [CommonModule, FormsModule, FinancialRelationshipGraphComponent],
+  imports: [CommonModule, FormsModule, RouterLink, FinancialRelationshipGraphComponent],
   template: `
     <div class="space-y-5 text-ink">
       <!-- STEP 3: TOP HEADER & COMMAND CENTER BANNER -->
@@ -32,35 +32,20 @@ import { FinancialRelationshipGraphComponent } from './financial-relationship-gr
             <div class="flex items-center gap-2 mb-1">
               <span class="w-2.5 h-2.5 rounded-full bg-signal-live animate-ping"></span>
               <h1 class="font-mono text-lg font-bold text-ink tracking-wider uppercase">
-                FINANCIAL RISK INTELLIGENCE — REAL-TIME TRANSACTION MONITORING
+                Financial risk scenario workstation
               </h1>
               <span class="mono-label px-2 py-0.5 bg-signal-intel/20 text-signal-intel border border-signal-intel/40 rounded">
                 RAZORPAY TRACK 2 AI RISK MANAGER
               </span>
             </div>
             <p class="font-sans text-xs text-ink-muted">
-              Coordinated Payment Abuse Detection, Relationship Topology Graph & Cost-Aware Decision Engine
+              Scenario workspace with illustrative graphs, model comparisons and example transactions when the API is empty or unavailable.
             </p>
           </div>
 
           <!-- Status Badges & Quick Scenario Actions -->
           <div class="flex flex-wrap items-center gap-2 font-mono text-[10px]">
-            <div class="flex items-center gap-1.5 px-2 py-1 bg-void-900 border border-line rounded">
-              <span class="status-dot bg-signal-safe"></span>
-              <span class="text-ink-muted">SYSTEM:</span>
-              <span class="text-signal-safe font-bold">LIVE</span>
-            </div>
-            <div class="flex items-center gap-1.5 px-2 py-1 bg-void-900 border border-line rounded">
-              <span class="status-dot bg-signal-live animate-pulse"></span>
-              <span class="text-ink-muted">KAFKA:</span>
-              <span class="text-signal-live font-bold">CONNECTED</span>
-            </div>
-            <div class="flex items-center gap-1.5 px-2 py-1 bg-void-900 border border-line rounded">
-              <span class="status-dot bg-signal-intel"></span>
-              <span class="text-ink-muted">GRAPH:</span>
-              <span class="text-signal-intel font-bold">ONLINE</span>
-            </div>
-
+            <a routerLink="/financial-risk/replay" class="px-3 py-2 border border-line rounded text-signal-intel">Replay a payment policy →</a>
             <!-- Refresh / Evaluate Controls -->
             <button
               (click)="refreshData()"
@@ -100,7 +85,7 @@ import { FinancialRelationshipGraphComponent } from './financial-relationship-gr
       </div>
 
       <!-- STEP 4: EXECUTIVE RISK SUMMARY (KPI MODULES) -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3">
         <div class="bracket p-3 bg-void-800/70 border border-line flex flex-col justify-between">
           <div class="mono-label text-[9px]">TRANSACTIONS</div>
           <div class="font-mono text-xl font-bold text-ink my-1">
@@ -142,27 +127,6 @@ import { FinancialRelationshipGraphComponent } from './financial-relationship-gr
             {{ summary ? summary.highRiskRate + '%' : 'DATA UNAVAILABLE' }}
           </div>
           <div class="font-mono text-[9px] text-ink-dim truncate">REVIEW + BLOCK %</div>
-        </div>
-        <div class="bracket p-3 bg-void-800/70 border border-line flex flex-col justify-between">
-          <div class="mono-label text-[9px]">EXPECTED LOSS</div>
-          <div class="font-mono text-lg font-bold text-signal-safe my-1 truncate">
-            ₹{{ summary ? (summary.expectedLoss | number) : '0' }}
-          </div>
-          <div class="font-mono text-[9px] text-ink-dim truncate">AVOIDED LOSS</div>
-        </div>
-        <div class="bracket p-3 bg-void-800/70 border border-line flex flex-col justify-between">
-          <div class="mono-label text-[9px]">FRAUD DETECTED</div>
-          <div class="font-mono text-xl font-bold text-signal-safe my-1">
-            {{ summary ? summary.fraudDetectionRate + '%' : '100%' }}
-          </div>
-          <div class="font-mono text-[9px] text-ink-dim truncate">RECALL RATE</div>
-        </div>
-        <div class="bracket p-3 bg-void-800/70 border border-line flex flex-col justify-between">
-          <div class="mono-label text-[9px]">FALSE POSITIVE</div>
-          <div class="font-mono text-xl font-bold text-signal-safe my-1">
-            {{ summary ? summary.falsePositiveRate + '%' : '0.0%' }}
-          </div>
-          <div class="font-mono text-[9px] text-ink-dim truncate">FP COST OPTIMIZED</div>
         </div>
       </div>
 
@@ -541,7 +505,7 @@ import { FinancialRelationshipGraphComponent } from './financial-relationship-gr
                 BASELINE VS ENHANCED MODEL COMPARISON
               </h3>
               <span class="mono-label px-1.5 py-0.5 bg-void-900 text-signal-safe border border-line rounded text-[9px]">
-                PHASE 6F BENCHMARK
+                {{ testSize }} SYNTHETIC PAYMENTS
               </span>
             </div>
 
@@ -555,40 +519,10 @@ import { FinancialRelationshipGraphComponent } from './financial-relationship-gr
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-line/40 text-ink">
-                  <tr>
-                    <td class="p-1.5 text-ink-muted">ROC-AUC</td>
-                    <td class="p-1.5 text-right font-bold">1.0000</td>
-                    <td class="p-1.5 text-right font-bold text-signal-safe">1.0000</td>
-                  </tr>
-                  <tr>
-                    <td class="p-1.5 text-ink-muted">PR-AUC</td>
-                    <td class="p-1.5 text-right font-bold">1.0000</td>
-                    <td class="p-1.5 text-right font-bold text-signal-safe">1.0000</td>
-                  </tr>
-                  <tr>
-                    <td class="p-1.5 text-ink-muted">Precision</td>
-                    <td class="p-1.5 text-right font-bold text-signal-safe">0.9925</td>
-                    <td class="p-1.5 text-right font-bold text-signal-warn">0.9565</td>
-                  </tr>
-                  <tr>
-                    <td class="p-1.5 text-ink-muted">Recall</td>
-                    <td class="p-1.5 text-right font-bold">1.0000</td>
-                    <td class="p-1.5 text-right font-bold text-signal-safe">1.0000</td>
-                  </tr>
-                  <tr>
-                    <td class="p-1.5 text-ink-muted">F1-Score</td>
-                    <td class="p-1.5 text-right font-bold text-signal-safe">0.9962</td>
-                    <td class="p-1.5 text-right font-bold">0.9778</td>
-                  </tr>
-                  <tr>
-                    <td class="p-1.5 text-ink-muted">False Positives (FP)</td>
-                    <td class="p-1.5 text-right font-bold text-signal-safe">1</td>
-                    <td class="p-1.5 text-right font-bold text-signal-warn">6</td>
-                  </tr>
-                  <tr>
-                    <td class="p-1.5 text-ink-muted">False Negatives (FN)</td>
-                    <td class="p-1.5 text-right font-bold text-signal-safe">0</td>
-                    <td class="p-1.5 text-right font-bold text-signal-safe">0</td>
+                  <tr *ngFor="let metric of benchmarkRows">
+                    <td class="p-1.5">{{ metric.label }}</td>
+                    <td class="p-1.5 text-right">{{ metric.baseline }}</td>
+                    <td class="p-1.5 text-right">{{ metric.enhanced }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -596,7 +530,6 @@ import { FinancialRelationshipGraphComponent } from './financial-relationship-gr
 
             <div class="p-2 bg-void-900 border border-line rounded text-[9.5px] font-mono text-ink-muted space-y-1">
               <div class="text-signal-safe font-bold">✓ EVASIVE_FRAUD RECALL GAIN: 95.65% → 100.0%</div>
-              <div class="text-signal-safe font-bold">✓ LEGITIMATE_SHARED_INFRA: FP 6 → FP 0</div>
               <div class="text-signal-warn font-bold">⚠ LOW_AND_SLOW_RING TRADEOFF: 100% → 42.31%</div>
             </div>
           </div>
@@ -769,7 +702,14 @@ export class FinancialRiskComponent implements OnInit, OnDestroy {
   selectedDecision: FinancialRiskDecision | null = null;
   graphTopology: GraphTopology | null = null;
   scenarioMetrics: ScenarioMetric[] = [];
-  modelBenchmarks: ModelBenchmark[] = [];
+  readonly benchmarkRows = [
+    ['Precision', 'precision'], ['Recall', 'recall'], ['F1', 'f1'],
+    ['False positives', 'fp'], ['False negatives', 'fn']
+  ].map(([label, field]) => {
+    const key = field as keyof typeof benchmark.baseline_metrics;
+    return { label, baseline: benchmark.baseline_metrics[key], enhanced: benchmark.enhanced_metrics[key] };
+  });
+  readonly testSize = benchmark.test_size;
   costSummary: BusinessCostSummary | null = null;
   activityLogs: ActivityConsoleLog[] = [];
 
@@ -792,7 +732,6 @@ export class FinancialRiskComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.scenarioMetrics = this.finRiskService.getScenarioMetrics();
-    this.modelBenchmarks = this.finRiskService.getModelBenchmarks();
 
     this.refreshData();
 

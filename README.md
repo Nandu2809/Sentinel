@@ -4,7 +4,7 @@
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-green)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Angular](https://img.shields.io/badge/Angular-17-red)
+![Angular](https://img.shields.io/badge/Angular-21-red)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 > **Important Disclosure**: *Sentinel is a prototype financial risk intelligence platform. All benchmarks and performance evaluations reported in this documentation were performed using synthetic demonstration data and engineered risk scenarios. These metrics serve as empirical evidence of the implemented pipeline and should not be interpreted as production accuracy on real-world payment traffic.*
@@ -41,7 +41,7 @@ Sentinel introduces a 4-dimensional risk management framework:
 1. **Transaction Intelligence**: Real-time evaluation of payment amount, currency, merchant category, and timing.
 2. **Behavioral Intelligence**: Account age, historical velocity, and failure rates.
 3. **Relationship Graph Intelligence**: In-memory entity graph linking Users, Devices, IPs, Payment References, and Merchants into multi-hop entity rings.
-4. **Asymmetric Cost Decision Engine**: Optimizes decision operating boundaries ($\tau_{\text{block}} = 0.50$, $\tau_{\text{review}} = 0.25$) against real business costs rather than symmetric accuracy.
+4. **Asymmetric Cost Decision Engine**: Experiments with decision operating boundaries ($\tau_{\text{block}} = 0.50$, $\tau_{\text{review}} = 0.25$) against real business costs rather than symmetric accuracy.
 
 ---
 
@@ -61,6 +61,8 @@ Sentinel introduces a 4-dimensional risk management framework:
 ---
 
 ## 🏗️ System Architecture
+
+The diagram illustrates the design target. The implemented financial decision path and offline model evaluation are described below.
 
 ```
                          ┌──────────────────┐
@@ -112,18 +114,11 @@ Sentinel introduces a 4-dimensional risk management framework:
 
 ---
 
-## 💳 Financial Risk Pipeline
+## Payment decisions and policy replay
 
-1. **Transaction Telemetry Ingestion**: Incoming `FinancialRiskEvent` received via REST / Kafka (`sentinel.financial.events`).
-2. **Feature Extraction (34 Features)**: Computes 9 baseline transaction features + 25 graph topology features.
-3. **Graph Topology Traversal**: Computes degree centrality, device-sharing ratio, IP fan-out, and payment token reuse across 1-hop, 2-hop, and 3-hop entity clusters.
-4. **Ensemble ML Evaluation**: Evaluates Random Forest classifier to produce calibrated fraud probability $p \in [0.0, 1.0]$.
-5. **Cost-Aware Policy Decisioning**:
-   - **`APPROVE`** ($p < 0.25$): Low risk. Transaction completes seamlessly.
-   - **`REVIEW`** ($0.25 \le p < 0.50$): Medium risk. Escalates to Human-in-the-Loop SOC analyst.
-   - **`BLOCK`** ($p \ge 0.50$): High risk. Automated block + Kafka event (`sentinel.alert-events`) + Alert + Incident + Email.
+The Java financial endpoint scores incoming event fields with deterministic rules. A score of 45 opens review and 75 triggers a block decision. Scores are points on a 0–100 scale. The Python Random Forest experiment evaluates historical synthetic transactions separately.
 
----
+Open **Financial Risk → Replay a payment policy**. Load the six synthetic examples or import a JSON array with recorded decisions and confirmed outcomes. Adjust the thresholds to compare fraud exposure, legitimate blocks and review volume. Download the report to inspect each changed decision. Replay runs in the browser and has no payment or alert side effects.
 
 ## 🕸️ Relationship Graph Intelligence
 Sentinel maintains an in-memory entity graph linking five canonical node types:
@@ -155,13 +150,12 @@ $$\mathbb{E}[\text{Cost}] = C_{\text{FP}} \cdot N_{\text{FP}} + C_{\text{FN}} \c
 
 ## 📊 Benchmark Results (Phase 6F Hardened Dataset)
 
-> **Dataset Split**: 1,000 Total Transactions (920 Legitimate, 80 Fraudulent — 8.0% Base Ratio).  
-> **Train**: 700 rows | **Val**: 100 rows | **Held-Out Test**: 200 rows (18 Fraudulent).
+The checked-in [benchmark summary](data/financial/phase6f/evaluation/benchmark_summary.json) covers 3,000 synthetic test payments, including 231 fraudulent payments.
 
-| Model Architecture | Feature Set | Precision | Recall | F1-Score | ROC-AUC | FP | FN | Expected Cost |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline Model** | Baseline (9 Features) | `0.9925` | `1.0000` | `0.9962` | `1.0000` | `1` | `0` | ₹1,200 |
-| **Enhanced Graph Model** | Enhanced (34 Features) | `0.9565` | `1.0000` | `0.9778` | `1.0000` | `6` | `0` | ₹7,200 |
+| Classifier | Precision | Recall | False positives | False negatives |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 0.9746 | 0.9957 | 6 | 1 |
+| Graph-enhanced | 0.9954 | 0.9351 | 1 | 15 |
 
 ### Scientific Limitation Disclosure:
 - **Synthetic Demonstration Dataset**: The dataset contains synthetic fraud ring patterns explicitly generated to demonstrate multi-hop graph detection capabilities.
@@ -174,7 +168,7 @@ $$\mathbb{E}[\text{Cost}] = C_{\text{FP}} \cdot N_{\text{FP}} + C_{\text{FN}} \c
 - **Backend Microservices**: Java 21, Spring Boot 3.3.5, Spring Cloud Gateway, Spring Security JWT, Spring Data JPA, Flyway, Micrometer.
 - **AI & ML Engine**: Python 3.12, Scikit-learn, Pandas, NumPy, Joblib.
 - **Databases & Messaging**: PostgreSQL 16, Redis 7, Apache Kafka & Zookeeper.
-- **Frontend Workstation**: Angular 17, Tailwind CSS, RxJS, SVG Graph Visualization Engine.
+- **Frontend Workstation**: Angular 21, Tailwind CSS, RxJS, SVG Graph Visualization Engine.
 - **Email Testing**: Mailpit.
 
 ---
@@ -184,7 +178,7 @@ $$\mathbb{E}[\text{Cost}] = C_{\text{FP}} \cdot N_{\text{FP}} + C_{\text{FN}} \c
 ### Quick Local Start:
 ```bash
 # 1. Clone & Navigate
-git clone https://github.com/madugundunanda-ui/Sentinel.git
+git clone https://github.com/Nandu2809/Sentinel.git
 cd Sentinel
 
 # 2. Execute Backend Tests

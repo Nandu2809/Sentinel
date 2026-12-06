@@ -50,9 +50,6 @@ export class FinancialRiskService {
         const review = res.reviewCount ?? 0;
         const block = res.blockCount ?? 0;
         const highRiskRate = total > 0 ? Number((((review + block) / total) * 100).toFixed(1)) : 0;
-        const fraudDetectionRate = 100.0; // Based on Phase 6F verified benchmark
-        const falsePositiveRate = 0.0;   // Based on Phase 6F verified benchmark on Enhanced model
-        const expectedLoss = block * 6800; // Estimated chargeback loss avoided at ₹6,800 / fn
 
         const summary: FinancialSummary = {
           totalEvaluated: total,
@@ -60,9 +57,6 @@ export class FinancialRiskService {
           reviewCount: review,
           blockCount: block,
           highRiskRate,
-          expectedLoss,
-          fraudDetectionRate,
-          falsePositiveRate
         };
         this.summarySubject.next(summary);
         return summary;
@@ -647,7 +641,6 @@ export class FinancialRiskService {
     const reviewCount = list.filter((d) => d.decision === 'REVIEW').length;
     const blockCount = list.filter((d) => d.decision === 'BLOCK' || d.decision === 'BLOCK_AND_ALERT').length;
     const highRiskRate = Number((((reviewCount + blockCount) / totalEvaluated) * 100).toFixed(1));
-    const expectedLoss = blockCount * 6800;
 
     return {
       totalEvaluated,
@@ -655,9 +648,6 @@ export class FinancialRiskService {
       reviewCount,
       blockCount,
       highRiskRate,
-      expectedLoss,
-      fraudDetectionRate: 100.0,
-      falsePositiveRate: 0.0
     };
   }
 }

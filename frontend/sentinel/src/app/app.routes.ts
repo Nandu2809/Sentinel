@@ -59,6 +59,11 @@ export const routes: Routes = [
         title: 'Sentinel — Risk Intelligence',
       },
       {
+        path: 'financial-risk/replay',
+        loadComponent: () => import('./features/financial-risk/policy-replay.component').then(m => m.PolicyReplayComponent),
+        title: 'Sentinel — Payment Policy Replay',
+      },
+      {
         path: 'financial-risk',
         loadComponent: () => import('./features/financial-risk/financial-risk.component').then((m) => m.FinancialRiskComponent),
         title: 'Sentinel — Financial Risk & AI Decision Engine',
