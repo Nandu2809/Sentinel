@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { parsePayments, replay } from './policy-replay';
@@ -58,6 +58,7 @@ export class PolicyReplayComponent {
   result?: ReturnType<typeof replay>;
   preview: ReturnType<typeof replay>['rows'] = [];
   private generation = 0;
+  private readonly changeDetector = inject(ChangeDetectorRef);
   readonly format = JSON.stringify([{ transactionId: 'p-001', score: 55, decision: 'APPROVE', outcome: 'FRAUD', amountInr: 1800 }], null, 2);
 
   async load(event: Event) {
@@ -78,6 +79,8 @@ export class PolicyReplayComponent {
       this.compare();
     } catch (err) {
       if (generation === this.generation) this.error = err instanceof Error ? err.message : 'Could not read file.';
+    } finally {
+      this.changeDetector.markForCheck();
     }
   }
 
