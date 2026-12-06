@@ -36,9 +36,6 @@ export interface FinancialSummary {
   reviewCount: number;
   blockCount: number;
   highRiskRate: number;
-  expectedLoss: number;
-  fraudDetectionRate: number;
-  falsePositiveRate: number;
 }
 
 export interface GraphNode {
