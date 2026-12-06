@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { parsePayments, replay } from './policy-replay';
+import { capacityThreshold, parsePayments, replay } from './policy-replay';
 import type { Payment } from './policy-replay';
 
 @Component({
@@ -31,6 +31,15 @@ import type { Payment } from './policy-replay';
           <label>Review at <input class="bg-void-900 w-20 p-1" type="number" min="0" max="100" [(ngModel)]="review" (ngModelChange)="compare()"></label>
           <label>Block at <input class="bg-void-900 w-20 p-1" type="number" min="0" max="100" [(ngModel)]="block" (ngModelChange)="compare()"></label>
         </div>
+        <fieldset class="border border-line p-3 space-y-2">
+          <legend class="px-1 font-bold">Review capacity planner</legend>
+          <p>Keep the block threshold fixed and find the lowest whole-number review threshold that fits your team’s capacity for this batch.</p>
+          <label>Maximum payments to review
+            <input class="bg-void-900 w-24 p-1" type="number" min="0" step="1" [(ngModel)]="budget" (ngModelChange)="planMessage = ''">
+          </label>
+          <button class="text-signal-intel underline" (click)="plan()">Apply to replay</button>
+          <p aria-live="polite">{{ planMessage }}</p>
+        </fieldset>
         <ng-container *ngIf="result as r">
           <p>{{ r.changed }} of {{ r.total }} decisions change. Confirmed outcomes cover {{ r.labeled }} of {{ r.total }} payments.</p>
           <table class="text-left"><thead><tr><th>Measure</th><th>Recorded</th><th>Candidate</th></tr></thead>
@@ -55,6 +64,8 @@ export class PolicyReplayComponent {
   review = 45;
   block = 75;
   error = '';
+  budget = 1;
+  planMessage = '';
   result?: ReturnType<typeof replay>;
   preview: ReturnType<typeof replay>['rows'] = [];
   private generation = 0;
@@ -100,7 +111,23 @@ export class PolicyReplayComponent {
     this.compare();
   }
 
+  plan() {
+    try {
+      const plan = capacityThreshold(this.payments, this.block, this.budget);
+      if (!plan) {
+        this.planMessage = 'No whole-number review threshold fits this capacity below the current block threshold.';
+        return;
+      }
+      this.review = plan.threshold;
+      this.compare();
+      this.planMessage = 'Review threshold ' + plan.threshold + ' sends ' + plan.reviews + ' payments to review.';
+    } catch (err) {
+      this.planMessage = err instanceof Error ? err.message : 'Invalid review capacity.';
+    }
+  }
+
   compare() {
+    this.planMessage = '';
     this.error = '';
     this.result = undefined;
     this.preview = [];

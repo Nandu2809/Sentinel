@@ -54,3 +54,26 @@ export function replay(payments: Payment[], review: number, block: number) {
     recorded: summarize('decision'), candidate: summarize('proposed'), rows
   };
 }
+
+// Lower thresholds catch more payments for review. Keep equal scores together.
+export function capacityThreshold(payments: Payment[], block: number, budget: number) {
+  if (!Number.isFinite(block) || block <= 0 || block > 100) {
+    throw new Error('Set a block threshold above 0 and at most 100.');
+  }
+  if (!Number.isSafeInteger(budget) || budget < 0) {
+    throw new Error('Enter a whole, non-negative review capacity for this batch.');
+  }
+  const counts = new Array<number>(Math.ceil(block)).fill(0);
+  let reviews = 0;
+  for (const payment of payments) {
+    if (payment.score < block) {
+      counts[Math.floor(payment.score)]++;
+      reviews++;
+    }
+  }
+  for (let threshold = 0; threshold < counts.length; threshold++) {
+    if (reviews <= budget) return { threshold, reviews };
+    reviews -= counts[threshold];
+  }
+  return null;
+}

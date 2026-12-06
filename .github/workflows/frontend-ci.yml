@@ -5,21 +5,28 @@ on:
     branches: [ main, develop ]
     paths:
       - 'frontend/**'
+      - 'tests/payment-policy-replay.test.mjs'
       - '.github/workflows/frontend-ci.yml'
   pull_request:
     branches: [ main, develop ]
     paths:
       - 'frontend/**'
+      - 'tests/payment-policy-replay.test.mjs'
       - '.github/workflows/frontend-ci.yml'
 
 jobs:
-  frontend-ci-placeholder:
-    name: Frontend CI Pipeline (Placeholder)
+  frontend-ci:
+    name: Angular build and payment replay tests
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Run Placeholder Check
-        run: echo "Frontend CI pipeline configured for future Node/React/Angular builds."
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/sentinel/package-lock.json
+      - run: npm ci
+        working-directory: frontend/sentinel
+      - run: node --test tests/payment-policy-replay.test.mjs
+      - run: npm run build
+        working-directory: frontend/sentinel

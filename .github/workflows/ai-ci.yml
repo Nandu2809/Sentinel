@@ -27,5 +27,6 @@ jobs:
 
       - name: Run Pytest Suite
         run: |
+          python -m pytest -v tests/
           cd ai-engine/anomaly-detection
           python -m pytest -v tests/
